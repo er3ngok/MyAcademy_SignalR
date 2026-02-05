@@ -1,0 +1,101 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Urunler (Gercek Zamanli)</h1>
+
+<div class="row">
+
+    <div class="col-md-4">
+
+        <div class="card p-3">
+
+            <h5>Urun Ekle</h5>
+
+            <input type="text" id="txtName" class="form-control mb-2" placeholder="Urun Adi" />
+            <input type="number" id="txtPrice" class="form-control mb-2" placeholder="Urun Fiyati" />
+
+            <button id="btnSave" class="btn btn-dark w-100">Kaydet</button>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-8">
+        <table class="table table-bordered table-striped">
+
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Urun Adi</th>
+                    <th>Urun Fiyati</th>
+                </tr>
+            </thead>
+
+            <tbody id="tableBody">
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/9.0.6/signalr.min.js" integrity="sha512-kkMt8UThSmWcdXLYFaGZ/U6vyWSNLZMUWQ5SMeF80pGqrEkH5ei9D/3MbVQpB8p7D5C3A4vlX7BpsWTT2BfB6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<script>
+
+    $(document).ready(function(){
+        $.get("/Product/GetProducts", function(data){
+            data.forEach(p=> addRowToTable(p));
+        });
+
+    });
+
+    //SignalR bağlantısı
+
+    const connection = new signalR.HubConnectionBuilder().withUrl("/productHub").build();
+
+    connection.on("ReceiveProduct", (product)=>{
+        addRowToTable(product);
+    });
+
+    connection.start();
+
+
+    //Ürün Kaydetme işlemi
+    $("#btnSave").click(function(){
+
+        const name = $("#txtName").val();
+        const price = $("#txtPrice").val();
+
+        $.post("/Product/Create", {name:name,price:price}, function(){
+
+            $("#txtName").val("");
+            $("#txtPrice").val("");
+
+
+        })
+
+    })
+
+
+
+    function addRowToTable(product) {
+
+        $("#tableBody").prepend(`
+        <tr>
+        <td>${product.id}</td>
+        <td>${product.name}</td>
+        <td>${product.price} TL</td>
+        </tr>
+
+        `);
+
+
+    }
+
+
+</script>
